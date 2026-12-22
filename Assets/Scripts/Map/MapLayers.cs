@@ -4,7 +4,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using static MapSpace.Map;
-using static UnityEditor.PlayerSettings;
 
 
 namespace MapSpace
@@ -13,22 +12,20 @@ namespace MapSpace
 
 	public class MapLayers
 	{
-		
-
-		public Layer<IInteractable> LootL = new Layer<IInteractable>();
-		public Layer<Building>	BuildingL { get; private set; } = new Layer<Building>();
+		public Layer<IInteractable> LootL { get; private set; } = new Layer<IInteractable>();
+		public Layer<Building> BuildingL { get; private set; } = new Layer<Building>();
 		public Layer<bool> EnvL { get; private set; } = new Layer<bool>();   // Removed after initialization
 		public Layer<bool> TreeL { get; private set; } = new Layer<bool>();
 		public Layer<Unit> UnitL { get; private set; } = new Layer<Unit>();
 
 		public static readonly int Count = 5;
 
-		
+
 		public void RemoveEnvLayer() { EnvL = null; }
 
 		public bool CellEmptyInAllLayers(Vector2Int pos)
 		{
-			return	LootL.Get(pos) == Layer<ILootContainer>.EmptyCell ||
+			return LootL.Get(pos) == Layer<ILootContainer>.EmptyCell ||
 					BuildingL.Get(pos) == Layer<Building>.EmptyCell ||
 					TreeL.Get(pos) == Layer<bool>.EmptyCell ||
 					UnitL.Get(pos) == Layer<Unit>.EmptyCell;
@@ -66,13 +63,16 @@ namespace MapSpace
 public class Layer<T>
 {
 	T[,] l = new T[GetSize()[0], GetSize()[1]];
-	public static readonly T EmptyCell = default;
+	public static readonly T EmptyCell = default(T);
 
 
 	public T Get(Vector2Int pos) { return l[pos.x, pos.y]; }
 
 	public bool IsEmpty(Vector2Int pos)
-	{ return l[pos.x, pos.y].Equals(EmptyCell); }
+	{
+		if (l[pos.x, pos.y] == null) return true;
+		return l[pos.x, pos.y].Equals(EmptyCell); 
+	}
 
 	public bool TrySetCell(Vector2Int pos, T newCell)
 	{
@@ -116,12 +116,12 @@ public class Layer<T>
 		{
 			foreach (int j in range)
 			{
-				if (i == 0 && j == 0) continue;	// skip current position
+				if (i == 0 && j == 0) continue; // skip current position
 
 				Vector2Int newCoords = new Vector2Int(currCoords.x + i, currCoords.y + j);
 				if (visited.Contains(newCoords) ||
 					queue.Contains(newCoords) ||
-					IsOutOfMap(newCoords)) 
+					IsOutOfMap(newCoords))
 					continue;
 				queue.Enqueue(newCoords);
 			}
@@ -148,7 +148,7 @@ public class Layer<T>
 			int dy = currCell.y - centerCoords.y;
 
 			if (dx * dx + dy * dy > radius * radius ||
-			!l[currCell.x, currCell.y].Equals(EmptyCell) ) 
+			!l[currCell.x, currCell.y].Equals(EmptyCell))
 				continue;
 			l[currCell.x, currCell.y] = filling;
 			visited.Add(currCell);
@@ -159,12 +159,12 @@ public class Layer<T>
 
 	public delegate bool CheckIfDesiredCell(Vector2Int nxtCellPos);
 
-	public Vector2Int FindNearestCell(Vector2Int startCellPos, CheckIfDesiredCell check, 
+	public Vector2Int FindNearestCell(Vector2Int startCellPos, CheckIfDesiredCell check,
 		Func<List<Vector2Int>, List<Vector2Int>> DirSortFunc)
 	{
 		var dirs = new List<Vector2Int>() {
 				new Vector2Int(1, 0),
-				new	Vector2Int	(0, 1),
+				new Vector2Int  (0, 1),
 				new Vector2Int(-1, 0),
 				new Vector2Int(0, -1),
 				new Vector2Int(1, 1),
@@ -176,7 +176,7 @@ public class Layer<T>
 		dirs = DirSortFunc(dirs);   // Used for sufficient pathfinding.
 									// Firtly tries dir which closest to target cell and after this
 									// tries others dirs (for example when obsticle on the way)
-		// LogList(dirs);
+									// LogList(dirs);
 		HashSet<Vector2Int> visited = new HashSet<Vector2Int>() { startCellPos };
 		Queue<Vector2Int> queue = new Queue<Vector2Int>();
 		queue.Enqueue(startCellPos);

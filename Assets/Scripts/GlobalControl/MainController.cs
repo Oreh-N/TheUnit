@@ -1,11 +1,18 @@
 using MapSpace;
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class MainController : MonoBehaviour
 {
 	public bool Ready { get; private set; } = false;
+
+
+	public event Action<float> ProgressChanged;
+	public float InitializationProgress { get; private set; } = 0; // Range: <0, 1>
+	public int ManagersCount { get; private set; } = 7;
 
 	public static MainController Instance;
 	public static Plane groundPlane;
@@ -28,31 +35,31 @@ public class MainController : MonoBehaviour
 
 	private void Start()
 	{
-		StartCoroutine(InitializeManagers());
+		StartCoroutine(Initialize());
 
 	}
 
-	private void Update()
+	public IEnumerator Initialize()
 	{
+		int stepIdx = 0;
 
-
-	}
-
-	IEnumerator InitializeManagers()
-	{
 		managers.AddComponent<MapController>();
 		yield return new WaitUntil(() => Map.Ready());
+		RegisterProgress(++stepIdx);
 		
 		managers.AddComponent<MouseController>();
 
 		managers.AddComponent<UIManager>();
 		yield return new WaitUntil(() => UIManager.Instance.Ready());
+		RegisterProgress(stepIdx = stepIdx+2);
 
 		managers.AddComponent<Player>();
 		yield return new WaitUntil(() => Player.Instance.Ready());
+		RegisterProgress(++stepIdx);
 
 		managers.AddComponent<BuildingManager>();
 		yield return new WaitUntil(() => BuildingManager.Instance.Ready());
+		RegisterProgress(++stepIdx);
 
 		managers.AddComponent<UnitSelectionManager>();
 		UnitSelectionManager.Instance.GroundMarker = GameObject.FindWithTag("Marker");
@@ -60,6 +67,7 @@ public class MainController : MonoBehaviour
 			Debug.Log("Didn't find ground marker for UnitSelectionManager");
 		UnitSelectionManager.Instance.GroundMarker.SetActive(false);
 		yield return new WaitUntil(() => UnitSelectionManager.Instance.Ready);
+		RegisterProgress(++stepIdx);
 
 		// NAMES MUST BE DIFFERENT!!! (otherwise rewrites existed controller)
 		_teams = new Team[3] {
@@ -71,9 +79,22 @@ public class MainController : MonoBehaviour
 
 		managers.AddComponent<MapSpace.EnvManager>();   // TEAMS HAVE TO BE CREATED FIRST!
 		yield return new WaitUntil(() => EnvManager.Instance.Ready);
+		RegisterProgress(++stepIdx);
 
 		foreach (var t in _teams) t.CreateBase();
 		Ready = true;
+	}
+
+	/// <summary>
+	/// 
+	/// </summary>
+	/// <param name="stepIdx">Starting from 1</param>
+	void RegisterProgress(int stepIdx) 
+	{
+		if (ProgressChanged == null) 
+		{ Debug.Log($"No subscribers in ProgressChanged. Step: {stepIdx}"); return; }
+		InitializationProgress = Mathf.Lerp(0, 1, (float)stepIdx / (float)ManagersCount);
+		ProgressChanged?.Invoke(InitializationProgress);
 	}
 
 	public IReadOnlyCollection<IReadOnlyTeam> GetAllTeams() => _teams;
@@ -102,60 +123,5 @@ public class MainController : MonoBehaviour
 
 	public int TeamCount() { return _teams.Length; }
 
-	///**/
-	//private void OnDrawGizmos()
-	//{
-	//	if (!Application.isPlaying || !Ready) return;
-
-	//	var mapName = Map.MapNames.EnvMap;
-	//	var size = Chunk.GetSize();
-	//	//var size = Map.GetSize();
-
-	//	for (int i = 0; i < size.x; i++)
-	//		for (int j = 0; j < size.y; j++)
-	//		{
-	//			Vector2Int mpos = new Vector2Int(i, j);
-	//			/**/
-	//			var basicCell = Map.GetBasicCellInMap(mapName, mpos);
-	//			if (basicCell == Map.CellType.WorkerUnit)
-	//			{
-	//				Gizmos.color = Color.blanchedAlmond;
-	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
-	//			}
-	//			if (basicCell == Map.CellType.MainBuild)
-	//			{
-	//				Gizmos.color = Color.darkRed;
-	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
-	//			}
-	//			if (basicCell == Map.CellType.Spawner)
-	//			{
-	//				Gizmos.color = Color.blueViolet;
-	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
-	//			}
-	//			if (basicCell == Map.CellType.Warehouse)
-	//			{
-	//				Gizmos.color = Color.deepPink;
-	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
-	//			}
-	//			if (basicCell == Map.CellType.BasicTower)
-	//			{
-	//				Gizmos.color = Color.greenYellow;
-	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
-	//			}/*/
-
-	//			if (Map.GetCellType(mapName, mpos) != Map.CellType.Empty)
-	//			{
-	//				int teamId = Map.GetCellTeamID(mapName, mpos);
-	//				if (TeamCount() > teamId)
-	//				{
-	//					Team t = GetTeam(teamId);
-	//					Gizmos.color = t.GetColor();
-	//					Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
-	//				}
-	//			}
-	//			/**/
-	//		}
-	//}
-	///**/
 }
 

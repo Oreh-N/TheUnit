@@ -19,9 +19,7 @@ public class BuildingManager : MonoBehaviour
 	}
 
 	private void Start()
-	{
-		data.Ready = true;
-	}
+	{ data.Ready = true; }
 
 	public bool Ready() { return data.Ready; }
 
@@ -50,10 +48,7 @@ public class BuildingManager : MonoBehaviour
 
 
 	public static void ColorCurrBuilding(Building b, Color color)
-	{
-		if (!b) return;
-		b.ColorBuilding(color);
-	}
+	{ if (b) b.ColorBuilding(color); }
 
 
 
@@ -67,15 +62,11 @@ public class BuildingManager : MonoBehaviour
 	}
 
 	public static void RemoveBuilding(Building b, int teamID)
-	{
-		GetTeam(teamID).RemoveBuilding(b);
-	}
+	{ GetTeam(teamID).RemoveBuilding(b); }
 
 
 	public static string GetTeamName(int teamID)
-	{
-		return GetTeam(teamID).GetTeamName();
-	}
+	{ return GetTeam(teamID).GetTeamName(); }
 
 	public static Team GetTeam(int teamID)
 	{

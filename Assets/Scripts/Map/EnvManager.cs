@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 
@@ -51,13 +52,35 @@ namespace MapSpace
 
 		IEnumerator Initialize()
 		{
+			Stopwatch s = Stopwatch.StartNew();
+
 			yield return StartCoroutine(SignBuildingArea());
+
+			s.Stop();
+			UnityEngine.Debug.Log($"Free area initialized. Time: {s.ElapsedMilliseconds}");
+			s.Restart();
+
 			yield return StartCoroutine(RoadGenerator.GenRoadsBetweenAllTeams
 			(new Vector2Int(MapData.MapSize[1], MapData.MapSize[0])));
+
+			s.Stop();
+			UnityEngine.Debug.Log($"Roads initialized. Time: {s.ElapsedMilliseconds}");
+			s.Restart();
+
 			yield return StartCoroutine(ForestGenerator.GenVirtForest());
+
+			s.Stop();
+			UnityEngine.Debug.Log($"VirtForest initialized. Time: {s.ElapsedMilliseconds}");
+			s.Restart();
+
 			Map.Layers.RemoveEnvLayer();
 			Ready = true;
+
+			s.Stop();
+			UnityEngine.Debug.Log($"Finish map initialization. Time: {s.ElapsedMilliseconds}");
+			s.Restart();
 		}
+		// Find leak + add loading sign
 
 		#region Dynamic Forest Generation
 
@@ -163,7 +186,7 @@ namespace MapSpace
 			if (teams != null)
 				foreach (var t in teams)
 				{
-					if (t == null) { Debug.Log("Team is NULL"); continue; }
+					if (t == null) { UnityEngine.Debug.Log("Team is NULL"); continue; }
 					if (!areasInfo.ContainsKey(t.GetTeamCenter()))
 						areasInfo.Add(t.GetTeamCenter(), t.GetTeamBuildingRadius());
 				}
@@ -177,7 +200,7 @@ namespace MapSpace
 			IReadOnlyCollection<IReadOnlyTeam> ts = MainController.Instance.GetAllTeams();
 			foreach (Team t in ts)
 			{
-				if (t == null) { Debug.Log("Team is NULL"); continue; }
+				if (t == null) { UnityEngine.Debug.Log("Team is NULL"); continue; }
 				Vector2Int coord = Map.WorldToMap(t.GetTeamCenter());
 				int mapRadius = Mathf.RoundToInt(t.GetTeamBuildingRadius() / Map.GetCellSize().x);
 				yield return StartCoroutine(Map.Layers.EnvL.FillCircleArea(true, coord, mapRadius));

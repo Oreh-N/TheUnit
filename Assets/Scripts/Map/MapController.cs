@@ -1,6 +1,7 @@
 ﻿using MapSpace;
 using System.Collections;
 using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
 using Color = UnityEngine.Color;
 using Map = MapSpace.Map;
@@ -136,4 +137,97 @@ public class MapController : MonoBehaviour, IMouseListener {
 
 	#endregion
 
+
+
+
+	#region Debug
+	[SerializeField] LayersNames Layer = 0;
+	[SerializeField] bool Show = false;
+	[SerializeField] bool WholeMapShow = false;
+
+	private void OnDrawGizmosSelected()
+	{
+		if (!Show) return;
+
+		Vector2Int size = Chunk.GetSize();
+		if (WholeMapShow) size = Map.GetSize();
+
+		if (Layer == LayersNames._BuildingL) PrintGizmos(Map.Layers.BuildingL, size, Color.deepSkyBlue);
+		else if (Layer == LayersNames._InitL) PrintGizmos(Map.Layers.EnvL, size, Color.grey);
+		else if (Layer == LayersNames._LootL) PrintGizmos(Map.Layers.LootL, size, Color.gold);
+		else if (Layer == LayersNames._TreeL) PrintGizmos(Map.Layers.TreeL, size, Color.darkGreen);
+		else if (Layer == LayersNames._UnitL) PrintGizmos(Map.Layers.UnitL, size, Color.violet);
+		else PrintGizmos(Map.Layers.BuildingL, new Vector2Int(10, 10), Color.red);
+	}
+
+	private void PrintGizmos<T>(Layer<T> layer, Vector2Int size, Color color)
+	{
+		Gizmos.color = color;
+
+		for (int i = 0; i < size.x; i++)
+			for (int j = 0; j < size.y; j++)
+			{ 
+				if (layer != null && !layer.IsEmpty(new Vector2Int(i,j)))
+					Gizmos.DrawCube(Map.MapToWorld(i, j), Map.GetCellSize());
+			}
+	}
+
+
+	///**/
+	//private void OnDrawGizmos()
+	//{
+	//	if (!Application.isPlaying || !MainController.Ready) return;
+
+	//	var mapName = Map.MapNames.EnvMap;
+	//	var size = Chunk.GetSize();
+	//	//var size = Map.GetSize();
+
+	//	for (int i = 0; i < size.x; i++)
+	//		for (int j = 0; j < size.y; j++)
+	//		{
+	//			Vector2Int mpos = new Vector2Int(i, j);
+	//			/**/
+	//			var basicCell = Map.GetBasicCellInMap(mapName, mpos);
+	//			if (basicCell == Map.CellType.WorkerUnit)
+	//			{
+	//				Gizmos.color = Color.blanchedAlmond;
+	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
+	//			}
+	//			if (basicCell == Map.CellType.MainBuild)
+	//			{
+	//				Gizmos.color = Color.darkRed;
+	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
+	//			}
+	//			if (basicCell == Map.CellType.Spawner)
+	//			{
+	//				Gizmos.color = Color.blueViolet;
+	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
+	//			}
+	//			if (basicCell == Map.CellType.Warehouse)
+	//			{
+	//				Gizmos.color = Color.deepPink;
+	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
+	//			}
+	//			if (basicCell == Map.CellType.BasicTower)
+	//			{
+	//				Gizmos.color = Color.greenYellow;
+	//				Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
+	//			}/*/
+
+	//			if (Map.GetCellType(mapName, mpos) != Map.CellType.Empty)
+	//			{
+	//				int teamId = Map.GetCellTeamID(mapName, mpos);
+	//				if (TeamCount() > teamId)
+	//				{
+	//					Team t = GetTeam(teamId);
+	//					Gizmos.color = t.GetColor();
+	//					Gizmos.DrawCube(Map.MapToWorld(mpos), Map.GetCellSize());
+	//				}
+	//			}
+	//			/**/
+	//		}
+	//}
+	///**/
+
+	#endregion
 }

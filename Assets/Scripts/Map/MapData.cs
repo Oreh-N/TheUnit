@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using static MapSpace.Map;
 
 namespace MapSpace
 {

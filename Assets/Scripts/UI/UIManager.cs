@@ -73,15 +73,15 @@ public class UIManager : MonoBehaviour, IMouseListener
 	{
 		// The amount of prefixes MUST BE equel to AllPanels count, at least empty string should be there
 		AddPanel(PubNames.MoneyPanelName, "Gold: ");
-		AddPanel(PubNames.WarningPanelName, "");
+		AddPanel(PubNames.WarningPanelName);
 		AddPanel(PubNames.WoodPanelName, "Wood: ");
-		AddPanel(PubNames.UnitPanelName, "");
-		AddPanel(PubNames.MainBuildingPanelName, "");
+		AddPanel(PubNames.UnitPanelName);
+		AddPanel(PubNames.MainBuildingPanelName);
 		AddPanel(PubNames.WarehousePanelName, "Containment:\n");
-		AddPanel(PubNames.SpawnerPanelName, "");
-		AddPanel(PubNames.OptionsPanelName, "");
-		AddPanel(PubNames.BuildingPanelName, "");
-		AddPanel(PubNames.DefaultPanelName, "");
+		AddPanel(PubNames.SpawnerPanelName);
+		AddPanel(PubNames.OptionsPanelName);
+		AddPanel(PubNames.BuildingPanelName);
+		//AddPanel(PubNames.DefaultPanelName);
 
 		foreach (var p in data.AllPanels) { p.SetActive(false); }
 		data.AlwaysActivePanels = new List<PanelNames>()
@@ -125,9 +125,11 @@ public class UIManager : MonoBehaviour, IMouseListener
 		GetPanel(PanelNames.BuildingP).SetActive(true);
 	}
 
-	void AddPanel(string name, string prefix)
+	void AddPanel(string name, string prefix = "")
 	{
-		data.AllPanels.Add(GameObject.Find(name));
+		var panel = GameObject.Find(name);
+		if (!panel) { Debug.Log($"There is no {name} panel"); return; }
+		data.AllPanels.Add(panel);
 		data.Prefixes.Add(prefix);
 	}
 
@@ -214,7 +216,12 @@ public class UIManager : MonoBehaviour, IMouseListener
 	}
 
 	public GameObject GetPanel(PanelNames name)
-	{ return data.AllPanels[(int)name]; }
+	{
+		int idx = (int)name;
+		if (idx >= data.AllPanels.Count) { Debug.Log("Out of range"); return null; }
+		var panel = data.AllPanels[idx];
+		return panel; 
+	}
 
 	public void MouseHitMapAction(int button)
 	{
