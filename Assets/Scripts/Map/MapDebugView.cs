@@ -55,7 +55,7 @@ public class MapDebugView : MonoBehaviour
 		switch (layerName)
 		{
 			case LayersNames._BuildingL: View(Map.Layers.BuildingL, Color.cyan); break;
-			case LayersNames._InitL: View(Map.Layers.EnvL, Color.grey); break;
+			case LayersNames._InitL: View(Map.Layers.InitL, Color.grey); break;
 			case LayersNames._LootL: View(Map.Layers.LootL, Color.yellow); break;
 			case LayersNames._TreeL: View(Map.Layers.TreeL, Color.green); break;
 			case LayersNames._UnitL: View(Map.Layers.UnitL, Color.magenta); break;

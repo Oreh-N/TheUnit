@@ -27,7 +27,7 @@ namespace MapSpace
 					if (Rnd.Range(0, 100) < treeGenFrequency && Map.Layers.CellEmptyInAllLayers(pos))
 					{ Map.Layers.TreeL.TrySetCell(pos, true); }
 				}
-				if (timer.ElapsedMilliseconds >= 5)
+				if (timer.ElapsedMilliseconds >= 15)	// How long we generate trees until give up coroutine
 				{
 					yield return null;
 					timer.Restart();

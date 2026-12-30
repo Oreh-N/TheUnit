@@ -75,12 +75,7 @@ namespace MapSpace
 
 			Map.Layers.RemoveEnvLayer();
 			Ready = true;
-
-			s.Stop();
-			UnityEngine.Debug.Log($"Finish map initialization. Time: {s.ElapsedMilliseconds}");
-			s.Restart();
 		}
-		// Find leak + add loading sign
 
 		#region Dynamic Forest Generation
 
@@ -203,7 +198,7 @@ namespace MapSpace
 				if (t == null) { UnityEngine.Debug.Log("Team is NULL"); continue; }
 				Vector2Int coord = Map.WorldToMap(t.GetTeamCenter());
 				int mapRadius = Mathf.RoundToInt(t.GetTeamBuildingRadius() / Map.GetCellSize().x);
-				yield return StartCoroutine(Map.Layers.EnvL.FillCircleArea(true, coord, mapRadius));
+				yield return StartCoroutine(Map.Layers.InitL.FillCircleArea(true, coord, mapRadius));
 			}
 		}
 

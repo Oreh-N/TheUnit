@@ -16,7 +16,7 @@ namespace MapSpace
 		public static event Action LayersCreated;
 		public Layer<IInteractable> LootL { get; private set; } = new Layer<IInteractable>();
 		public Layer<Building> BuildingL { get; private set; } = new Layer<Building>();
-		public Layer<bool> EnvL { get; private set; } = new Layer<bool>();   // Removed after initialization
+		public Layer<bool> InitL { get; private set; } = new Layer<bool>();   // Removed after initialization
 		public Layer<bool> TreeL { get; private set; } = new Layer<bool>();
 		public Layer<Unit> UnitL { get; private set; } = new Layer<Unit>();
 
@@ -25,14 +25,15 @@ namespace MapSpace
 
 		public MapLayers() { LayersCreated?.Invoke(); }
 
-		public void RemoveEnvLayer() { EnvL = null; }
+		public void RemoveEnvLayer() { InitL = null; }
 
 		public bool CellEmptyInAllLayers(Vector2Int pos)
-		{
-			return LootL.Get(pos) == Layer<ILootContainer>.EmptyCell ||
-					BuildingL.Get(pos) == Layer<Building>.EmptyCell ||
-					TreeL.Get(pos) == Layer<bool>.EmptyCell ||
-					UnitL.Get(pos) == Layer<Unit>.EmptyCell;
+		{ 
+			bool initLEmpty = true;
+			if (InitL != null && !InitL.IsEmpty(pos)) initLEmpty = false;
+			
+			return	LootL.IsEmpty(pos) && BuildingL.IsEmpty(pos) && 
+				TreeL.IsEmpty(pos) && UnitL.IsEmpty(pos) && initLEmpty;
 		}
 
 		public static List<Vector2Int> GetSquareAreaPoints(Vector2Int center, Vector2Int size)

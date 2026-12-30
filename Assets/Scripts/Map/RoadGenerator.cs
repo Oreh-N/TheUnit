@@ -108,7 +108,7 @@ namespace MapSpace
 		{
 			if (Map.IsOutOfMap(pos)) return;
 
-			Map.Layers.EnvL.TrySetCell(pos, true);
+			Map.Layers.InitL.TrySetCell(pos, true);
 		}
 	}
 }
