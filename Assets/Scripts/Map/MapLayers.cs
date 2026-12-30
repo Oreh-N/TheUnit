@@ -84,9 +84,8 @@ public class Layer<T>
 
 	public bool TrySetCell(Vector2Int pos, T filling)
 	{
-		if (IsOutOfMap(pos) || IsEmpty(pos))
-			return false;
-		if (IsEmpty(pos))
+		if (IsOutOfMap(pos) || !IsEmpty(pos)) return false;
+		else if (IsEmpty(pos))
 		{
 			SetCell(pos, filling);
 			return true;

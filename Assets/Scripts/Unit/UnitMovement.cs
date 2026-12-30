@@ -25,8 +25,6 @@ public class UnitMovement : MonoBehaviour, IMouseListener
 				(nxtCellPos) => { return Map.Layers.UnitL.IsEmpty(nxtCellPos) && Map.Layers.BuildingL.IsEmpty(nxtCellPos); },
 				(dirs) => dirs);
 			transform.position = Map.MapToWorld(pos);
-			TrySetUnitOnMap(pos);
-			Debug.Log(pos);
 		}
 		StartCoroutine(((IMouseListener)this).StartListening());
 	}
