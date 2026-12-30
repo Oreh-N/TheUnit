@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 namespace MapSpace
@@ -36,6 +37,8 @@ namespace MapSpace
 		/// <param name="end"> - end coordinates on map</param>
 		static IEnumerator SignRoadOnMap(Vector2Int start, Vector2Int end)
 		{
+
+			var timer = Stopwatch.StartNew();   // To spread the work between frames
 			List<Vector2Int> road = GetShortestRoad(start, end);
 
 			foreach (var part in road)
@@ -46,7 +49,11 @@ namespace MapSpace
 				);
 				Vector2Int perpDir = new Vector2Int(-dir.y, dir.x);
 				WidenRoad(part, roadWidth, perpDir);
-				yield return null;
+				if (timer.ElapsedMilliseconds >= 5)
+				{
+					yield return null;
+					timer.Restart();
+				}
 			}
 		}
 

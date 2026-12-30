@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class MainController : MonoBehaviour
+public class MainController : MonoBehaviour, ILoadable
 {
 	public bool Ready { get; private set; } = false;
 
@@ -45,21 +45,21 @@ public class MainController : MonoBehaviour
 
 		managers.AddComponent<MapController>();
 		yield return new WaitUntil(() => Map.Ready());
-		RegisterProgress(++stepIdx);
+		((ILoadable)this).RegisterProgress(++stepIdx);
 		
 		managers.AddComponent<MouseController>();
 
 		managers.AddComponent<UIManager>();
 		yield return new WaitUntil(() => UIManager.Instance.Ready());
-		RegisterProgress(stepIdx = stepIdx+2);
+		((ILoadable)this).RegisterProgress(stepIdx = stepIdx+2);
 
 		managers.AddComponent<Player>();
 		yield return new WaitUntil(() => Player.Instance.Ready());
-		RegisterProgress(++stepIdx);
+		((ILoadable)this).RegisterProgress(++stepIdx);
 
 		managers.AddComponent<BuildingManager>();
 		yield return new WaitUntil(() => BuildingManager.Instance.Ready());
-		RegisterProgress(++stepIdx);
+		((ILoadable)this).RegisterProgress(++stepIdx);
 
 		managers.AddComponent<UnitSelectionManager>();
 		UnitSelectionManager.Instance.GroundMarker = GameObject.FindWithTag("Marker");
@@ -67,7 +67,7 @@ public class MainController : MonoBehaviour
 			Debug.Log("Didn't find ground marker for UnitSelectionManager");
 		UnitSelectionManager.Instance.GroundMarker.SetActive(false);
 		yield return new WaitUntil(() => UnitSelectionManager.Instance.Ready);
-		RegisterProgress(++stepIdx);
+		((ILoadable)this).RegisterProgress(++stepIdx);
 
 		// NAMES MUST BE DIFFERENT!!! (otherwise rewrites existed controller)
 		_teams = new Team[3] {
@@ -79,7 +79,7 @@ public class MainController : MonoBehaviour
 
 		managers.AddComponent<MapSpace.EnvManager>();   // TEAMS HAVE TO BE CREATED FIRST!
 		yield return new WaitUntil(() => EnvManager.Instance.Ready);
-		RegisterProgress(++stepIdx);
+		((ILoadable)this).RegisterProgress(++stepIdx);
 
 		foreach (var t in _teams) t.CreateBase();
 		Ready = true;
@@ -89,7 +89,7 @@ public class MainController : MonoBehaviour
 	/// 
 	/// </summary>
 	/// <param name="stepIdx">Starting from 1</param>
-	void RegisterProgress(int stepIdx) 
+	void ILoadable.RegisterProgress(int stepIdx) 
 	{
 		if (ProgressChanged == null) 
 		{ Debug.Log($"No subscribers in ProgressChanged. Step: {stepIdx}"); return; }

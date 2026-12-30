@@ -42,8 +42,7 @@ public static class PubNames
 	public const string OptButtsF = "OptionsButts";
 	public const string BuildButtsF = "BuildingButts";
 
-	// Sliders
-	public const string LoadingS = "LoadingSlider";
+
 
 
 

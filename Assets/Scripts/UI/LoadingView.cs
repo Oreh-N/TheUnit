@@ -1,23 +1,30 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 
+
+[RequireComponent(typeof(ILoadable))]
 public class LoadingView : MonoBehaviour
 {
-	Slider slider; // maxValue = 1
+	[SerializeField] Slider slider; // maxValue = 1
+	ILoadable loadObj;
 	bool _subscribed = false;
 
 	private void Awake()
 	{
-		slider = GetComponent<Slider>();
-		if (slider == null)
-		{ Debug.Log("Loading view is not on slider"); return; }
+		loadObj = GetComponent<ILoadable>();
+		if (slider == null || loadObj == null)
+		{ Debug.Log("There is no slider or script is not placed on ILoadable object"); return; }
 	}
 
 	private void Update()
 	{
-		if (MainController.Instance && !_subscribed)
+		if (loadObj != null && !_subscribed)
 		{ Subscribe(); }
-		if (slider.value == slider.maxValue) Destroy(this);
+		if (slider.value == slider.maxValue) 
+		{ 
+			slider.gameObject.SetActive(false);
+			Destroy(this); 
+		}
 	}
 
 	private void OnDestroy()
@@ -25,15 +32,15 @@ public class LoadingView : MonoBehaviour
 
 	void Subscribe()
 	{
-		MainController.Instance.ProgressChanged += UpdateSliderVal; // Subscribe
+		loadObj.ProgressChanged += UpdateSliderVal; // Subscribe
 		UpdateSliderVal(0);
 		_subscribed = true;
 	}
 
-	void Unsubscribe() 
-	{ 
-		if (MainController.Instance) 
-			MainController.Instance.ProgressChanged -= UpdateSliderVal;
+	void Unsubscribe()
+	{
+		if (null != loadObj)
+			loadObj.ProgressChanged -= UpdateSliderVal;
 	}
 
 	void UpdateSliderVal(float val) => slider.value = val;

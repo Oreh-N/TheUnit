@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 using static MapSpace.Map;
 
@@ -12,6 +13,7 @@ namespace MapSpace
 
 	public class MapLayers
 	{
+		public static event Action LayersCreated;
 		public Layer<IInteractable> LootL { get; private set; } = new Layer<IInteractable>();
 		public Layer<Building> BuildingL { get; private set; } = new Layer<Building>();
 		public Layer<bool> EnvL { get; private set; } = new Layer<bool>();   // Removed after initialization
@@ -20,6 +22,8 @@ namespace MapSpace
 
 		public static readonly int Count = 5;
 
+
+		public MapLayers() { LayersCreated?.Invoke(); }
 
 		public void RemoveEnvLayer() { EnvL = null; }
 
@@ -64,29 +68,33 @@ public class Layer<T>
 {
 	T[,] l = new T[GetSize()[0], GetSize()[1]];
 	public static readonly T EmptyCell = default(T);
+	public event Action<Vector2Int> CellChanged;
 
 
 	public T Get(Vector2Int pos) { return l[pos.x, pos.y]; }
 
-	public bool IsEmpty(Vector2Int pos)
+	void SetCell(Vector2Int pos, T filling)
 	{
-		if (l[pos.x, pos.y] == null) return true;
-		return l[pos.x, pos.y].Equals(EmptyCell); 
+		l[pos.x, pos.y] = filling;
+		CellChanged?.Invoke(new Vector2Int(pos.x, pos.y));
 	}
 
-	public bool TrySetCell(Vector2Int pos, T newCell)
+	public bool IsEmpty(Vector2Int pos)
+	{ return EqualityComparer<T>.Default.Equals(l[pos.x, pos.y], EmptyCell); }
+
+	public bool TrySetCell(Vector2Int pos, T filling)
 	{
-		if (IsOutOfMap(pos) || l[pos.x, pos.y].Equals(EmptyCell))
+		if (IsOutOfMap(pos) || IsEmpty(pos))
 			return false;
-		if (l[pos.x, pos.y].Equals(EmptyCell))
+		if (IsEmpty(pos))
 		{
-			l[pos.x, pos.y] = newCell;
+			SetCell(pos, filling);
 			return true;
 		}
 		return false;
 	}
 	public void CleanCell(Vector2Int pos)
-	{ l[pos.x, pos.y] = EmptyCell; }
+	{ SetCell(pos, EmptyCell); }
 
 	public void Reset() { l = new T[Map.GetSize()[0], Map.GetSize()[1]]; }
 
@@ -106,12 +114,13 @@ public class Layer<T>
 		var points = MapLayers.GetSquareAreaPoints(center, size);
 
 		foreach (var p in points)
-		{ l[p.x, p.y] = filling; }
+		{ SetCell(p, filling); }
 	}
 
-	void AddNearbyCellsToQueue(ref Queue<Vector2Int> queue, Vector2Int currCoords, List<Vector2Int> visited)
+	void AddNearbyCellsToQueue(Queue<Vector2Int> queue, Vector2Int currCoords, HashSet<Vector2Int> seen)
 	{
-		List<int> range = new List<int>() { -1, 0, 1 };
+		int[] range= new int[3] { -1, 0, 1 };
+
 		foreach (int i in range)
 		{
 			foreach (int j in range)
@@ -119,11 +128,8 @@ public class Layer<T>
 				if (i == 0 && j == 0) continue; // skip current position
 
 				Vector2Int newCoords = new Vector2Int(currCoords.x + i, currCoords.y + j);
-				if (visited.Contains(newCoords) ||
-					queue.Contains(newCoords) ||
-					IsOutOfMap(newCoords))
-					continue;
-				queue.Enqueue(newCoords);
+				if (!IsOutOfMap(newCoords) && seen.Add(newCoords))
+					queue.Enqueue(newCoords);
 			}
 		}
 	}
@@ -136,10 +142,11 @@ public class Layer<T>
 	/// <param name="filling"> - cell type which will fill the area</param>
 	public IEnumerator FillCircleArea(T filling, Vector2Int centerCoords, int radius)
 	{
+		var timer = Stopwatch.StartNew();	// To spread the work between frames
+		HashSet<Vector2Int> seen = new HashSet<Vector2Int>();
 		Queue<Vector2Int> toFill = new Queue<Vector2Int>();
 		toFill.Enqueue(centerCoords);
-		List<Vector2Int> visited = new List<Vector2Int>();
-		AddNearbyCellsToQueue(ref toFill, centerCoords, visited);
+		seen.Add(centerCoords);
 
 		while (toFill.Count > 0)
 		{
@@ -148,12 +155,16 @@ public class Layer<T>
 			int dy = currCell.y - centerCoords.y;
 
 			if (dx * dx + dy * dy > radius * radius ||
-			!l[currCell.x, currCell.y].Equals(EmptyCell))
+			!IsEmpty(currCell))
 				continue;
-			l[currCell.x, currCell.y] = filling;
-			visited.Add(currCell);
-			AddNearbyCellsToQueue(ref toFill, currCell, visited);
-			yield return null;
+			SetCell(currCell, filling);
+			seen.Add(currCell);
+			AddNearbyCellsToQueue(toFill, currCell, seen);
+			if (timer.ElapsedMilliseconds >= 5)	// to fill as many cells as possible during 5 milliseconds and only after that frame return
+			{
+				yield return null;
+				timer.Restart();
+			}
 		}
 	}
 
@@ -209,21 +220,21 @@ public class Layer<T>
 	public Vector2Int FindNearestCell(Vector2Int centerCoords, int radius)
 	{
 		Queue<Vector2Int> queue = new Queue<Vector2Int>();
-		List<Vector2Int> visited = new List<Vector2Int>();
-		AddNearbyCellsToQueue(ref queue, centerCoords, visited);
+		HashSet<Vector2Int> seen = new HashSet<Vector2Int>();
+		AddNearbyCellsToQueue(queue, centerCoords, seen);
 
 		while (queue.Count > 0)
 		{
 			var currCell = queue.Dequeue();
-			visited.Add(currCell);
+			seen.Add(currCell);
 			int dx = currCell.x - centerCoords.x;
 			int dy = currCell.y - centerCoords.y;
 			if (dx * dx + dy * dy > radius * radius) continue;
 
-			if (l != null && !l[currCell.x, currCell.y].Equals(EmptyCell))
+			if (l != null && !IsEmpty(currCell))
 				return currCell;
 
-			AddNearbyCellsToQueue(ref queue, currCell, visited);
+			AddNearbyCellsToQueue(queue, currCell, seen);
 		}
 		return centerCoords;
 	}

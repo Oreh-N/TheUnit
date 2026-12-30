@@ -1281,6 +1281,7 @@ GameObject:
   m_Component:
   - component: {fileID: 390608775}
   - component: {fileID: 390608776}
+  - component: {fileID: 390608777}
   m_Layer: 0
   m_Name: MainController
   m_TagString: Untagged
@@ -1315,6 +1316,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25d127cd613ee684bab5784a277acd8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &390608777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 390608774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689a77ce80830004bb28d9912ad25ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LoadingView
+  slider: {fileID: 2030320242}
 --- !u!1 &451037945
 GameObject:
   m_ObjectHideFlags: 0

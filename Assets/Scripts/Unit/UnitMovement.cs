@@ -19,9 +19,10 @@ public class UnitMovement : MonoBehaviour, IMouseListener
 	{
 		var pos = Map.WorldToMap(transform.position);
 
-		if (!TrySetUnitOnMap(pos))
+		while (!TrySetUnitOnMap(pos))
 		{
-			pos = Map.Layers.UnitL.FindNearestCell(pos, (nxtCellPos) => { return Map.Layers.CellEmptyInAllLayers(nxtCellPos); },
+			pos = Map.Layers.UnitL.FindNearestCell(pos, 
+				(nxtCellPos) => { return Map.Layers.UnitL.IsEmpty(nxtCellPos) && Map.Layers.BuildingL.IsEmpty(nxtCellPos); },
 				(dirs) => dirs);
 			transform.position = Map.MapToWorld(pos);
 			Debug.Log(pos);

@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 using Rnd = UnityEngine.Random;
 
@@ -15,6 +16,7 @@ namespace MapSpace
 		{
 			if (!MainController.Instance.Ready) yield return null;
 
+			var timer = Stopwatch.StartNew();   // To spread the work between frames
 			Dictionary<Vector3, float> areasInfo = EnvManager.Instance.GetBaseAreaInfo();
 
 			for (int x = 0; x < Map.GetSize().x; x++)
@@ -25,7 +27,11 @@ namespace MapSpace
 					if (Rnd.Range(0, 100) < treeGenFrequency && Map.Layers.CellEmptyInAllLayers(pos))
 					{ Map.Layers.TreeL.TrySetCell(pos, true); }
 				}
-				yield return null;
+				if (timer.ElapsedMilliseconds >= 5)
+				{
+					yield return null;
+					timer.Restart();
+				}
 			}
 		}
 
@@ -33,7 +39,7 @@ namespace MapSpace
 		{
 			if (treePrefab == null)
 			{
-				Debug.Log("Not initialized tree prefab");
+				UnityEngine.Debug.Log("Not initialized tree prefab");
 				return;
 			}
 
