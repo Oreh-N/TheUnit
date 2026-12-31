@@ -52,27 +52,10 @@ namespace MapSpace
 
 		IEnumerator Initialize()
 		{
-			Stopwatch s = Stopwatch.StartNew();
-
 			yield return StartCoroutine(SignBuildingArea());
-
-			s.Stop();
-			UnityEngine.Debug.Log($"Free area initialized. Time: {s.ElapsedMilliseconds}");
-			s.Restart();
-
 			yield return StartCoroutine(RoadGenerator.GenRoadsBetweenAllTeams
 			(new Vector2Int(MapData.MapSize[1], MapData.MapSize[0])));
-
-			s.Stop();
-			UnityEngine.Debug.Log($"Roads initialized. Time: {s.ElapsedMilliseconds}");
-			s.Restart();
-
 			yield return StartCoroutine(ForestGenerator.GenVirtForest());
-
-			s.Stop();
-			UnityEngine.Debug.Log($"VirtForest initialized. Time: {s.ElapsedMilliseconds}");
-			s.Restart();
-
 			Map.Layers.RemoveEnvLayer();
 			Ready = true;
 		}

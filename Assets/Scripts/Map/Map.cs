@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 using MapCoord = UnityEngine.Vector2Int;
 
 
@@ -22,13 +23,20 @@ namespace MapSpace
 		}
 
 		public static IInteractable GetGameObjectOnMap(MapCoord mapPos)
-		{// If player didn't hit needed cell preciesly then we will look if this cell was near the click position and return it
-			int search_radius = 4;
+		{
+			const int searchRadius = 4;
+			MapCoord target = mapPos;
 
-			if (Layers.CellEmptyInAllLayers(mapPos))	
-			{ mapPos = Layers.BuildingL.FindNearestCell(mapPos, search_radius); }
+			IInteractable hit = Layers.GetInteractableOnPos(mapPos);
+			if (hit == null)
+			{
+				if (Layers.UnitL.TryFindNearestCell(mapPos, searchRadius, out target) ||
+					Layers.BuildingL.TryFindNearestCell(mapPos, searchRadius, out target))
+					hit = Layers.GetInteractableOnPos(target);
+			}
 
-			 return Layers.GetInteractableOnPos(mapPos);
+			Debug.Log($"clicked {mapPos}, used {target}, hit: {hit}");
+			return hit;
 		}
 
 		public static bool Ready() { return MapData.Ready; }

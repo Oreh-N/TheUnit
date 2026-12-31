@@ -212,30 +212,27 @@ public class Layer<T>
 	}
 
 	/// <summary>
-	/// Looks for nearest non-empty cell in the specific radius
+	/// Looks for the nearest non-empty cell within the radius, excluding the center
 	/// </summary>
-	/// <param name="centerCoords"></param>
-	/// <param name="radius"></param>
-	/// <returns></returns>
-	public Vector2Int FindNearestCell(Vector2Int centerCoords, int radius)
+	/// <returns>false if there is no such cell</returns>
+	public bool TryFindNearestCell(Vector2Int center, int radius, out Vector2Int result)
 	{
-		Queue<Vector2Int> queue = new Queue<Vector2Int>();
-		HashSet<Vector2Int> seen = new HashSet<Vector2Int>();
-		AddNearbyCellsToQueue(queue, centerCoords, seen);
+		result = center;
+		int bestSqrDist = radius * radius + 1; // anything inside the circle is smaller
 
-		while (queue.Count > 0)
-		{
-			var currCell = queue.Dequeue();
-			seen.Add(currCell);
-			int dx = currCell.x - centerCoords.x;
-			int dy = currCell.y - centerCoords.y;
-			if (dx * dx + dy * dy > radius * radius) continue;
+		for (int dx = -radius; dx <= radius; dx++)
+			for (int dy = -radius; dy <= radius; dy++)
+			{
+				int sqrDist = dx * dx + dy * dy;
+				if (sqrDist == 0 || sqrDist >= bestSqrDist) continue;
 
-			if (l != null && !IsEmpty(currCell))
-				return currCell;
+				var cell = new Vector2Int(center.x + dx, center.y + dy);
+				if (IsOutOfMap(cell) || IsEmpty(cell)) continue;
 
-			AddNearbyCellsToQueue(queue, currCell, seen);
-		}
-		return centerCoords;
+				result = cell;
+				bestSqrDist = sqrDist;
+			}
+
+		return bestSqrDist <= radius * radius;
 	}
 }
